@@ -32,3 +32,6 @@ dist-ssr
 # Build outputs
 build
 .cache
+
+# Local Netlify folder
+.netlify

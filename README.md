@@ -1,281 +1,231 @@
-# Nextcut - Day 1
+# Nextcut
 
-An appointment booking platform for salons and barber shops built with React, Vite, and Supabase.
+A salon and barber booking platform where customers find shops, pick a barber, book a slot, and pay via UPI QR.
 
-## 🚀 Stack
+**Live demo:** ADD_YOUR_VERCEL_LINK_HERE
 
-- **Frontend**: React 18 with Vite
-- **Routing**: React Router v6
-- **Backend**: Supabase (Auth + PostgreSQL)
-- **Styling**: Plain CSS with CSS variables
-- **Deployment**: Vercel (ready)
+Try it without signing up: click **Explore demo** on the home page.
 
-## 🎨 Features (Day 1)
+---
 
-### ✅ Completed
+## Screenshots
 
-- **Authentication System**
-  - Sign up with role selection (Customer or Owner)
-  - Login/Logout
-  - Protected routes with role-based access control
-  
-- **Theme System**
-  - Light theme (cream background #FFF8F1)
-  - Dark theme (black background #0B0B0B)
-  - Orange accent color (#F97316)
-  - Persistent theme selection (localStorage)
-  - Theme toggle in navbar
+| Home | Salons list | Salon page |
+|:---:|:---:|:---:|
+| ![Home](docs/screenshots/home.png) | ![Salons](docs/screenshots/salons.png) | ![Salon page](docs/screenshots/salon-page.png) |
 
-- **Database Schema**
-  - Profiles with role validation
-  - Businesses, Services, Working Hours, Time Off
-  - Bookings with exclusion constraint (no overlaps)
-  - Row Level Security (RLS) policies
-  - Auto-trigger for profile creation
+| Owner dashboard | My Bookings | UPI payment |
+|:---:|:---:|:---:|
+| ![Owner dashboard](docs/screenshots/owner-dashboard.png) | ![Bookings](docs/screenshots/bookings.png) | ![UPI payment](docs/screenshots/upi-payment.png) |
 
-- **Pages**
-  - Home page with hero section
-  - Sign Up / Login pages
-  - Customer Dashboard (protected)
-  - Owner Dashboard (protected)
+---
 
-- **UI/UX**
-  - Fully responsive design
-  - Mobile-friendly navbar
-  - Smooth transitions and hover effects
+## Features
 
-## 📋 Setup Instructions
+### Customers
 
-### 1. Install Dependencies
+- Search salons by name, service or city
+- Salon page with map, hours, services, team and reviews
+- Choose service, barber or "Any available", and date
+- Live free slots in 15-minute steps
+- Book and cancel up to 2 hours before the appointment
+- My Bookings page with status and payment info
+- Separate shop and barber reviews after a completed booking
+- Pay at salon or UPI QR payment with a retry flow if the owner reports "not received"
+- Demo mode with sample salons and no account needed
+
+### Owners
+
+- Business profile with name, description, address and photo
+- Map pin picker for location
+- Services with name, duration, price and active flag
+- Working hours per weekday
+- Days off calendar
+- Team of barbers with their own calendars and service assignments
+- Booking management: confirm, complete, cancel
+- UPI payment confirmation: mark paid or "not received" (reopens payment)
+- Stats: today's bookings, upcoming, monthly completed and revenue
+
+### Platform
+
+- Light and dark theme
+- Animated dot background on public pages
+- Responsive design
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|-------|------------|
+| Frontend | React (Vite) |
+| Routing | React Router |
+| Backend | Supabase (Auth, PostgreSQL, Storage, RLS) |
+| Maps | Leaflet with OpenStreetMap |
+| QR codes | qrcode.react |
+| Animations | framer-motion |
+| Styling | Plain CSS |
+| Hosting | Vercel |
+
+---
+
+## Engineering Highlights
+
+- **Per-barber exclusion constraint** using `btree_gist` prevents double booking, including overlapping 30- and 60-minute appointments
+- **Race-safe "Any available" barber assignment** loops through eligible barbers and retries on overlap conflict
+- **Security definer SQL functions** with `SET search_path = public` for all booking, payment and owner operations
+- **Row Level Security** on every table
+- **Roles cannot be changed** after signup (RLS blocks `role` column updates)
+- **Prices read from database only** — never trusted from the client
+- **Reviews only after a completed booking** with one review per booking
+- **UPI ID stored in a separate table** not publicly readable; only the booking's customer sees it via `get_payment_details`
+- **Unpaid online bookings hold the slot** for 15 minutes, then auto-cancel
+- **Asia/Kolkata timezone** for all date and time handling
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js 18+
+- A Supabase account
+
+### Install
 
 ```bash
+git clone https://github.com/your-username/nextcut.git
+cd nextcut
 npm install
 ```
 
-### 2. Set Up Supabase
+### Supabase Setup
 
-1. Go to [Supabase](https://supabase.com) and create a new project
-2. Wait for the database to be ready (this may take a few minutes)
+1. Create a new project at [supabase.com](https://supabase.com)
+2. Copy `.env.example` to `.env` and fill in your credentials:
 
-### 3. Run the Database Schema
-
-1. In your Supabase project, go to the **SQL Editor**
-2. Copy the entire contents of `database/schema.sql`
-3. Paste it into the SQL Editor
-4. Click **Run** to execute
-
-This will create:
-- All tables (profiles, businesses, services, working_hours, time_off, bookings)
-- Triggers for automatic profile creation
-- RLS policies for secure data access
-- Exclusion constraint for non-overlapping bookings
-
-### 4. Configure Environment Variables
-
-1. In Supabase, go to **Settings** → **API**
-2. Copy your **Project URL** and **anon public** key
-3. Open `.env` in the project root
-4. Replace the placeholder values:
-
-```env
+```
 VITE_SUPABASE_URL=https://your-project-id.supabase.co
-VITE_SUPABASE_ANON_KEY=your-anon-public-key-here
+VITE_SUPABASE_ANON_KEY=your-anon-public-key
 ```
 
-⚠️ **Important**: NEVER use the `service_role` key in the frontend! Only use the `anon` (public) key.
+3. Run the SQL files in the Supabase SQL Editor in this order:
 
-### 5. Run the Development Server
+```
+database/schema.sql
+database/day2.sql
+database/day3.sql
+database/day4.sql
+database/day56.sql
+database/location.sql
+database/team.sql
+database/reviews.sql
+database/fix-reviews.sql
+database/fix-rpc.sql
+database/upi.sql
+database/fix-upi.sql
+database/upi-retry.sql
+database/fix-booking.sql
+database/security-fix.sql
+```
+
+After the last file, run:
+
+```sql
+NOTIFY pgrst, 'reload schema';
+```
+
+### Run
 
 ```bash
 npm run dev
 ```
 
-The app will open at `http://localhost:5173`
+Open http://localhost:5173
 
-## 🧪 Testing Instructions
+### Try It
 
-### Test Authentication Flow
-
-1. **Sign Up as a Customer**
-   - Click "Sign Up" in the navbar
-   - Fill in your details
-   - Select "Customer" as your role
-   - Submit the form
-   - You should be redirected to `/customer/dashboard`
-
-2. **Sign Out**
-   - Click "Log Out" in the navbar
-   - You should be redirected to the home page
-
-3. **Sign Up as an Owner**
-   - Click "Sign Up" again
-   - Use a different email
-   - Select "Business Owner" as your role
-   - Submit the form
-   - You should be redirected to `/owner/dashboard`
-
-4. **Test Login**
-   - Log out if you're logged in
-   - Click "Log In"
-   - Enter the credentials you just created
-   - You should be redirected to your appropriate dashboard
-
-### Test Protected Routes
-
-1. **Without Authentication**
-   - Log out (if logged in)
-   - Try to visit `http://localhost:5173/customer/dashboard`
-   - You should be redirected to `/login`
-
-2. **With Wrong Role**
-   - Log in as a **customer**
-   - Try to visit `http://localhost:5173/owner/dashboard`
-   - You should be redirected to `/customer/dashboard`
-   - Now log in as an **owner**
-   - Try to visit `/customer/dashboard`
-   - You should be redirected to `/owner/dashboard`
-
-### Test Theme Toggle
-
-1. Click the theme toggle button (🌙/☀️) in the navbar
-2. The theme should switch between light and dark
-3. Refresh the page
-4. The theme should persist (same as before refresh)
-
-### Test Responsive Design
-
-1. Open browser DevTools (F12)
-2. Toggle device toolbar (Ctrl+Shift+M or Cmd+Shift+M)
-3. Test various screen sizes:
-   - Mobile (375px)
-   - Tablet (768px)
-   - Desktop (1200px+)
-4. All elements should be readable and accessible
-
-### Verify Database
-
-1. Go to Supabase → **Table Editor**
-2. Check the `profiles` table
-3. You should see your test user(s) with their roles
-4. Verify the role is either "customer" or "owner" (no other values allowed)
-
-### Test RLS Policies
-
-The database has Row Level Security enabled. To verify:
-
-1. In Supabase, go to **SQL Editor**
-2. Run this query to verify your profile:
-
-```sql
-SELECT * FROM profiles WHERE id = auth.uid();
-```
-
-You should see your own profile data.
-
-## 🗂️ Project Structure
-
-```
-nextcut/
-├── database/
-│   └── schema.sql          # Complete database schema
-├── src/
-│   ├── components/
-│   │   ├── Layout.jsx      # Main layout with navbar
-│   │   ├── Navbar.jsx      # Navigation bar with theme toggle
-│   │   └── ProtectedRoute.jsx  # Route protection HOC
-│   ├── contexts/
-│   │   ├── AuthContext.jsx     # Authentication state & methods
-│   │   └── ThemeContext.jsx    # Theme state & toggle
-│   ├── lib/
-│   │   └── supabase.js         # Supabase client initialization
-│   ├── pages/
-│   │   ├── Home.jsx            # Landing page with hero
-│   │   ├── Login.jsx           # Login page
-│   │   ├── SignUp.jsx          # Sign up with role selection
-│   │   ├── CustomerDashboard.jsx  # Customer dashboard
-│   │   └── OwnerDashboard.jsx     # Owner dashboard
-│   ├── App.jsx             # Router setup
-│   ├── main.jsx            # App entry point
-│   └── index.css           # Global styles & theme variables
-├── .env.example            # Environment variables template
-├── .gitignore              # Git ignore rules
-└── package.json            # Dependencies
-```
-
-## 🎨 Theme Colors
-
-### Light Theme
-- Background: `#FFF8F1` (cream)
-- Secondary Background: `#FFFFFF` (white)
-- Text: `#1A1A1A` (near-black)
-- Accent: `#F97316` (orange)
-
-### Dark Theme
-- Background: `#0B0B0B` (black)
-- Secondary Background: `#1A1A1A` (dark gray)
-- Text: `#FFFFFF` (white)
-- Accent: `#F97316` (orange)
-
-## 🔐 Security Features
-
-- RLS policies on all tables
-- Role validation (customer or owner only)
-- Protected routes with role-based access control
-- Secure authentication with Supabase Auth
-- No service_role key exposure
-- Role cannot be changed after account creation
-
-## 📦 Database Schema Summary
-
-### Tables
-- `profiles` - User profiles with role
-- `businesses` - Business listings (owner-owned)
-- `services` - Services offered by businesses
-- `working_hours` - Business operating hours
-- `time_off` - Business holidays/closures
-- `bookings` - Appointment bookings (with overlap prevention)
-
-### Key Features
-- Auto-create profile on signup with role metadata
-- Exclusion constraint prevents double-booking
-- RLS ensures data privacy
-- Cascading deletes for data integrity
-
-## 🚧 Coming in Future Days
-
-- Browse businesses and services
-- Real-time booking availability
-- Appointment management
-- Business profile creation
-- Service and working hours management
-- Payment integration
-- Notifications and reminders
-- Reviews and ratings
-
-## 🛠️ Build for Production
-
-```bash
-npm run build
-```
-
-The production-ready files will be in the `dist/` folder.
-
-## 📝 Deploy to Vercel
-
-1. Push your code to GitHub
-2. Go to [Vercel](https://vercel.com)
-3. Import your repository
-4. Add environment variables in Vercel settings:
-   - `VITE_SUPABASE_URL`
-   - `VITE_SUPABASE_ANON_KEY`
-5. Deploy!
-
-## 📄 License
-
-MIT License - feel free to use this project however you'd like!
+1. Sign up as **owner** — add a business, services, working hours and a barber
+2. Sign up as **customer** — browse salons, book a slot
+3. As owner, confirm the booking in the dashboard
+4. As customer, review the shop and barber after the appointment
 
 ---
 
-**Day 1 Complete! 🎉**
+## Note on Obsolete Files
 
-You now have a fully functional authentication system with role-based access control, a beautiful theme system, and a solid database foundation. Ready to build the booking features next!
+- `database/reviews.sql` is superseded by `database/fix-reviews.sql`
+- `database/day56.sql` contains obsolete Razorpay columns (`razorpay_order_id`, `mark_booking_paid` with Razorpay parameters). Online payment now uses UPI; those columns and functions are unused.
+
+---
+
+## Environment Variables
+
+| Variable | Description |
+|----------|-------------|
+| `VITE_SUPABASE_URL` | Your Supabase project URL |
+| `VITE_SUPABASE_ANON_KEY` | Your Supabase anon/public key |
+
+**Never use the `service_role` key in the frontend.**
+
+---
+
+## Demo Mode
+
+Sample salons live in `src/data/demoSalons.js`. In demo mode:
+
+- No database writes
+- No real payments — the UPI screen shows a sample QR
+- Works without signing up
+
+---
+
+## Project Structure
+
+```
+nextcut/
+├── database/           # SQL migrations and fixes
+├── docs/screenshots/   # README images
+├── public/             # Static assets
+├── src/
+│   ├── components/     # React components
+│   ├── contexts/       # Auth, theme, demo contexts
+│   ├── data/           # Demo salon data
+│   ├── lib/            # Utilities and Supabase client
+│   ├── pages/          # Route components
+│   └── index.css       # Global styles
+├── .env.example
+├── package.json
+├── vercel.json
+└── vite.config.js
+```
+
+---
+
+## Limitations and Future Work
+
+- UPI payments are confirmed manually by the owner; a payment gateway with webhooks could automate this
+- For real salons, customers pay the owner's own UPI ID directly — Nextcut never holds or processes money
+- No email or SMS notifications
+- Barbers use shop-wide hours (no individual schedules)
+- No refund flow
+
+---
+
+## Deployment on Vercel
+
+1. Import the repository in Vercel
+2. Framework preset: **Vite**
+3. Build command: `npm run build`
+4. Output directory: `dist`
+5. Add environment variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`
+6. Deploy
+7. Add your Vercel URL in Supabase: Authentication → URL Configuration → Site URL and Redirect URLs
+
+---
+
+## Author
+
+**Dhruv Joshi** — Computer Engineering student
+
+[Portfolio](https://myportfolio-dhruv-joshi-27.vercel.app/)

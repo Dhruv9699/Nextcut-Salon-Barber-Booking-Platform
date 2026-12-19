@@ -2,11 +2,12 @@
 
 A salon and barber booking platform where customers find shops, pick a barber, book a slot, and pay via UPI QR.
 
-**Live demo:** ADD_YOUR_VERCEL_LINK_HERE
+**Live demo:** [https://nextcut-salon-barber-booking-platfo-henna.vercel.app/](https://nextcut-salon-barber-booking-platfo-henna.vercel.app/)
 
 Try it without signing up: click **Explore demo** on the home page.
 
 ---
+
 
 ## Screenshots
 

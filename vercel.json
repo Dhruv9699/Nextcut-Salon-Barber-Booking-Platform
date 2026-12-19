@@ -1,4 +1,10 @@
 {
+  "rewrites": [
+    {
+      "source": "/((?!assets|demo-photos|\\.ico|\\.png|\\.jpg|\\.jpeg|\\.webp|\\.svg|\\.css|\\.js).*)",
+      "destination": "/index.html"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

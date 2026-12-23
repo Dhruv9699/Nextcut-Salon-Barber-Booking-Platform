@@ -12,31 +12,17 @@ export default function InstallButton() {
 
   useEffect(() => {
     const show = () => setCanInstall(true)
-    const hide = () => {
-      savedPrompt = null
-      setCanInstall(false)
-    }
     window.addEventListener('can-install', show)
-    window.addEventListener('appinstalled', hide)
     if (savedPrompt) show()
-    return () => {
-      window.removeEventListener('can-install', show)
-      window.removeEventListener('appinstalled', hide)
-    }
+    return () => window.removeEventListener('can-install', show)
   }, [])
 
   async function install() {
-    if (!savedPrompt) return
-    const prompt = savedPrompt
+    await savedPrompt.prompt()
     savedPrompt = null
     setCanInstall(false)
-    await prompt.prompt()
   }
 
   if (!canInstall) return null
-  return (
-    <button type="button" onClick={install}>
-      Download app
-    </button>
-  )
+  return <button onClick={install}>Download app</button>
 }

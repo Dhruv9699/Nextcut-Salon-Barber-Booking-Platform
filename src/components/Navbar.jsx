@@ -127,6 +127,9 @@ export default function Navbar() {
             </>
           )}
           <li>
+            <InstallButton />
+          </li>
+          <li>
             <button
               onClick={toggleTheme}
               className="theme-toggle"

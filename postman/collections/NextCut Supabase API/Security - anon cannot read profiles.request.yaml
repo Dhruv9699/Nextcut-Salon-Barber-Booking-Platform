@@ -1,0 +1,22 @@
+$kind: http-request
+method: GET
+url: '{{supabase_url}}/rest/v1/profiles?select=*&limit=3'
+order: 6000
+queryParams:
+  - key: select
+    value: '*'
+  - key: limit
+    value: '3'
+headers:
+  apikey: '{{anon_key}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Anonymous user sees no profile rows", () => {
+        if (pm.response.code === 200) {
+          pm.expect(pm.response.json()).to.be.an("array").that.is.empty;
+        } else {
+          pm.expect([401, 403]).to.include(pm.response.code);
+        }
+      });

@@ -1,0 +1,3 @@
+$kind: collection
+name: NextCut Supabase API
+description: Read-only health and security checks for the NextCut Supabase REST API.

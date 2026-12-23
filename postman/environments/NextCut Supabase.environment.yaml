@@ -1,0 +1,12 @@
+name: NextCut Supabase
+values:
+  - key: supabase_url
+    value: 'https://ezsnqtndlyzlxlgtbzsv.supabase.co'
+    enabled: true
+  - key: anon_key
+    value: 'sb_publishable_AALkhuRLTlk3RxOkIsHzyg_6rqsRZlk'
+    type: secret
+    enabled: true
+  - key: business_id
+    value: 'f92f07cf-48a8-4200-890a-18179c5e12cc'
+    enabled: true

@@ -1,0 +1,19 @@
+$kind: http-request
+method: POST
+url: '{{supabase_url}}/rest/v1/rpc/get_review_stats'
+order: 5000
+headers:
+  apikey: '{{anon_key}}'
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "p_business_id": "{{business_id}}"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status is below 500", () => pm.expect(pm.response.code).to.be.below(500));
+      pm.test("Response is JSON", () => pm.response.to.be.json);

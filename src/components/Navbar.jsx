@@ -1,3 +1,4 @@
+import InstallButton from './InstallButton'
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { Scissors, LogIn, LogOut, LayoutDashboard, CalendarDays, Sun, Moon } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
